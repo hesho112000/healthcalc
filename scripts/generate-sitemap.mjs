@@ -148,7 +148,13 @@ const buildSitemap = async () => {
 
   // Dish pages are intentionally de-prioritized so crawlers do not sample the
   // long-tail food database as the site's primary content.
-  const dishEntries = ids
+  // Targeted GSC redirect cleanup: exclude specific stale/problem UUIDs reported in GSC.
+  // Keep other dish URLs in sitemap until a broader cleanup is approved.
+  const EXCLUDED_DISH_IDS = new Set([
+    '259c6782-bb61-41f9-bedb-2cbc6eaeb797',
+  ]);
+  const sitemapDishIds = ids.filter((id) => !EXCLUDED_DISH_IDS.has(id));
+  const dishEntries = sitemapDishIds
     .map((id) => urlEntry(canonicalUrl(`/food-library/${id}`), 'monthly', 0.3))
     .join('\n');
 
@@ -161,8 +167,8 @@ const buildSitemap = async () => {
   const resourceCount = 1 + articleEntries.length + recipes.length + exerciseGuides.length;
   const staticCount = staticRouteDetails.length;
   console.log(
-    `SUCCESS: Sitemap generated with ${resourceCount + staticCount + ids.length} URLs ` +
-      `(${resourceCount} resources, ${staticCount} static, ${ids.length} dishes) at ` +
+    `SUCCESS: Sitemap generated with ${resourceCount + staticCount + sitemapDishIds.length} URLs ` +
+      `(${resourceCount} resources, ${staticCount} static, ${sitemapDishIds.length} dishes, excluded ${ids.length - sitemapDishIds.length}) at ` +
       `${path.relative(process.cwd(), OUTPUT_PATH)}`,
   );
 };
