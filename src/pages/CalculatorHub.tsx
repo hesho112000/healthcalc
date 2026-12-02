@@ -1109,7 +1109,7 @@ const CalculatorHub: React.FC = () => {
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   { to: '/meal-planner', label: { en: 'Meal Planner', ar: 'مخطط الوجبات', fr: 'Planificateur de repas', es: 'Planificador de comidas', hi: 'मील प्लानर' } },
-                  { to: '/food-library', label: { en: 'Food Library', ar: 'مكتبة الطعام', fr: 'Bibliothèque alimentaire', es: 'Biblioteca de alimentos', hi: 'फूड लाइब्रेरी' } },
+                  { to: '/food-library/', label: { en: 'Food Library', ar: 'مكتبة الطعام', fr: 'Bibliothèque alimentaire', es: 'Biblioteca de alimentos', hi: 'फूड लाइब्रेरी' } },
                   { to: '/resources', label: { en: 'Health Resources', ar: 'الموارد الصحية', fr: 'Ressources santé', es: 'Recursos de salud', hi: 'स्वास्थ्य संसाधन' } },
                   { to: '/weight-loss', label: { en: 'Weight Loss Plan', ar: 'خطة فقدان الوزن', fr: 'Plan de perte de poids', es: 'Plan de pérdida de peso', hi: 'वजन घटाने की योजना' } },
                   { to: '/diabetes', label: { en: 'Diabetes Guide', ar: 'دليل السكري', fr: 'Guide diabète', es: 'Guía de diabetes', hi: 'मधुमेह गाइड' } },

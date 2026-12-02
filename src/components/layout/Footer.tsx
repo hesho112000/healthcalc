@@ -55,7 +55,7 @@ const Footer: React.FC = () => {
             <Link to="/meal-planner">{t('footerPlan')}</Link>
             <Link to="/">{t('footerCalories')}</Link>
             <Link to="/?tab=bmi">{t('footerBmi')}</Link>
-            <Link to="/food-library">{t('footerFoodLibrary')}</Link>
+            <Link to="/food-library/">{t('footerFoodLibrary')}</Link>
           </div>
 
           <div className="footer-col">

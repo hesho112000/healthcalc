@@ -90,7 +90,7 @@ export default function FoodLibraryPage() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-7xl px-4 pb-16 pt-8 bg-slate-50/50">
-      <SEO title={t('foodLibrary.seoTitle')} description={t('foodLibrary.seoDescription')} url="https://healthfingerprint.com/food-library" />
+      <SEO title={t('foodLibrary.seoTitle')} description={t('foodLibrary.seoDescription')} url="/food-library/" />
       <header className="mb-6">
         <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{t('foodLibrary.title')}</h1>
         <p className="mt-1 text-sm text-slate-500">

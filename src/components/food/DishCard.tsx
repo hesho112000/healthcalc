@@ -63,7 +63,7 @@ export default function DishCard({ dish, locale }: { dish: Dish; locale: string 
   const emoji    = MEAL_EMOJI[(dish.meal_type ?? '').toLowerCase()] ?? '🍽️';
 
   return (
-    <Link to={`/food-library/${dish.id}`} className="block h-full">
+    <Link to={`/food-library/${dish.id}/`} className="block h-full">
       <article className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/50 hover:shadow-xl hover:shadow-emerald-500/10">
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-slate-50">
         {dish.image_url ? (

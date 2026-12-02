@@ -72,8 +72,14 @@ const SEO: React.FC<SEOProps> = ({
   const { language } = useLanguage();
   const resolvedTitle = resolveSeoText(title, DEFAULT_TITLE);
   const fullTitle = resolvedTitle.endsWith(`| ${SITE_NAME}`) ? resolvedTitle : `${resolvedTitle} | ${SITE_NAME}`;
-  const pageUrl = new URL(url ?? '/', BASE_URL);
+  const browserPath =
+    typeof window === 'undefined' ? '/' : window.location.pathname;
+  const pageUrl = new URL(url ?? browserPath, BASE_URL);
   const currentLocale = locale || language || 'en';
+  const [firstPathSegment] = browserPath.split('/').filter(Boolean);
+  // Localized routes are deliberately excluded from indexing, but their links
+  // should still be followed. Explicit noindex pages behave the same way.
+  const isNoindexRoute = noindex || LANGUAGE_CODES.has(firstPathSegment ?? '');
   // Every locale gets its own path-based URL: /<lang>/<path>. Canonical and
   // hreflang must agree on that localized URL to avoid duplicate-content signals.
   const localizedUrl = (lang: string) => {
@@ -99,7 +105,7 @@ const SEO: React.FC<SEOProps> = ({
       <title>{fullTitle}</title>
       <meta name="description" content={metaDescription} />
       {keywords && <meta name="keywords" content={keywords} />}
-      <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+      <meta name="robots" content={isNoindexRoute ? 'noindex, follow' : 'index, follow'} />
       <link rel="canonical" href={canonicalUrl.toString()} />
 
       <meta property="og:type" content={type} />

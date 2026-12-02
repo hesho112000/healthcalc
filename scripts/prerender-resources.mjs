@@ -16,6 +16,7 @@ const SITEMAP_PATH = fileURLToPath(new URL('../public/sitemap.xml', import.meta.
 const DISH_DATA_PATH = fileURLToPath(new URL('../.dish-seo-data.json', import.meta.url));
 const SEO_GUIDE_PATH = fileURLToPath(new URL('../src/i18n/calculatorSeoGuide.json', import.meta.url));
 const SEO_FOODS_PATH = fileURLToPath(new URL('../src/data/calculatorSeoFoods.json', import.meta.url));
+const LOCALIZED_ROUTE = /^\/(?:en|ar|fr|es|de|tr|hi)(\/|$)/;
 
 const PAGE_STYLE =
   'max-width:860px;margin:0 auto;padding:48px 20px 72px;box-sizing:border-box;font-family:Inter,\'Inter Fallback\',system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#374151;line-height:1.75;';
@@ -135,7 +136,7 @@ const renderHome = ({ articles }) => `<main style="${PAGE_STYLE}">
   <p style="margin:0 0 16px;">Generate a weekly meal plan around your calorie target, food preferences, health conditions, and the cuisine you actually enjoy. Plans include portion sizes, macronutrients, and the ability to swap or remove individual dishes without losing the rest of your week.</p>
 
   <h2 style="${H2_STYLE}">Nutrition &amp; Food Library</h2>
-  <p style="margin:0 0 16px;">Browse more than 18,000 dishes with calories, protein, carbohydrates, fat, fiber, sugar, sodium, and practical health notes. Compare foods and find options that fit your plan. <a href="/food-library" style="${LINK_STYLE}">Open the Food Library</a>.</p>
+  <p style="margin:0 0 16px;">Browse more than 18,000 dishes with calories, protein, carbohydrates, fat, fiber, sugar, sodium, and practical health notes. Compare foods and find options that fit your plan. <a href="/food-library/" style="${LINK_STYLE}">Open the Food Library</a>.</p>
 
   <h2 style="${H2_STYLE}">Health Resources, Articles &amp; Recipes</h2>
   <p style="margin:0 0 16px;">Read evidence-based guides on diabetes, heart health, nutrition, sleep, fitness, and sustainable lifestyle change. Every article includes key takeaways, and our recipe and exercise guides give you a clear next step.</p>
@@ -218,7 +219,7 @@ const renderCalculatorLanding = ({ guide, foods }) => {
     <a href="/" style="color:#0F4C3A;text-decoration:none;font-size:1.05rem;">🌿 Health Fingerprint</a>
     <a href="/" style="${LINK_STYLE}">Calculators</a>
     <a href="/meal-planner" style="${LINK_STYLE}">Meal Planner</a>
-    <a href="/food-library" style="${LINK_STYLE}">Food Library</a>
+    <a href="/food-library/" style="${LINK_STYLE}">Food Library</a>
     <a href="/resources" style="${LINK_STYLE}">Resources</a>
     <a href="/about" style="${LINK_STYLE}">About</a>
     <a href="/contact" style="${LINK_STYLE}">Contact</a>
@@ -244,7 +245,7 @@ const renderCalculatorLanding = ({ guide, foods }) => {
     <p style="margin:0 0 18px;color:#CBD5E1;">Explore Egyptian and Eastern European dishes, gluten-free options, and practical meal planning.</p>
     <a href="/meal-plan" style="display:inline-block;border-radius:999px;background:#fff;color:#0F172A;padding:14px 22px;font-weight:800;text-decoration:none;">Continue to your meal plan</a>
   </section>
-  <p style="margin-top:24px;"><a href="/meal-planner" style="${LINK_STYLE}">Explore Your Health Hub</a> · <a href="/food-library" style="${LINK_STYLE}">Browse the food library</a></p>
+  <p style="margin-top:24px;"><a href="/meal-planner" style="${LINK_STYLE}">Explore Your Health Hub</a> · <a href="/food-library/" style="${LINK_STYLE}">Browse the food library</a></p>
 ${renderSeoGuide(copy, foods)}
 </main>
 <footer style="background:#0F4C3A;color:#fff;border-radius:32px 32px 0 0;padding:40px 24px 24px;font-size:15px;line-height:1.7;">
@@ -257,7 +258,7 @@ ${renderSeoGuide(copy, foods)}
       <a href="https://www.threads.net/@healthfingerprint" target="_blank" rel="noopener noreferrer" aria-label="Health Fingerprint on Threads" style="color:#fff;">Threads</a>
     </nav>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;">
-      <div><h2 style="color:#D97706;font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 12px;">Platform</h2><a href="/meal-planner" style="${FOOTER_LINK_STYLE}">Meal Planner</a><br><a href="/food-library" style="${FOOTER_LINK_STYLE}">Food Library</a></div>
+      <div><h2 style="color:#D97706;font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 12px;">Platform</h2><a href="/meal-planner" style="${FOOTER_LINK_STYLE}">Meal Planner</a><br><a href="/food-library/" style="${FOOTER_LINK_STYLE}">Food Library</a></div>
       <div><h2 style="color:#D97706;font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 12px;">Learn</h2><a href="/about" style="${FOOTER_LINK_STYLE}">About</a><br><a href="/resources" style="${FOOTER_LINK_STYLE}">Resources</a></div>
       <div><h2 style="color:#D97706;font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 12px;">Help</h2><a href="/contact" style="${FOOTER_LINK_STYLE}">Contact</a><br><a href="/privacy" style="${FOOTER_LINK_STYLE}">Privacy</a><br><a href="/terms" style="${FOOTER_LINK_STYLE}">Terms</a></div>
     </div>
@@ -303,7 +304,7 @@ const renderResources = ({ articles, recipes, exerciseGuides }) => `<main style=
 
   <h2 style="${H2_STYLE}">Keep Exploring</h2>
   <ul style="${LIST_STYLE}">
-    <li><a href="/food-library" style="${LINK_STYLE}">Food Library</a> — nutrition facts for more than 18,000 dishes.</li>
+    <li><a href="/food-library/" style="${LINK_STYLE}">Food Library</a> — nutrition facts for more than 18,000 dishes.</li>
     <li><a href="/weight-loss" style="${LINK_STYLE}">Weight Loss Planner</a> — build a personalized weekly meal plan.</li>
     <li><a href="/diabetes" style="${LINK_STYLE}">Diabetes Care</a> — blood sugar, HbA1c, and daily habits.</li>
     <li><a href="/fitness" style="${LINK_STYLE}">Fitness Tools</a> — calculators and workout planning.</li>
@@ -378,7 +379,7 @@ const renderRecipe = ({ recipe, articles }) => `<main style="${PAGE_STYLE}">
 
     <h2 style="${H2_STYLE}">Plan With This Recipe</h2>
     <ul style="${LIST_STYLE}">
-      ${recipe.foodLibraryDishId ? `<li><a href="/food-library/${escapeAttr(recipe.foodLibraryDishId)}" style="${LINK_STYLE}">See Full Nutrition Facts</a></li>` : ''}
+      ${recipe.foodLibraryDishId ? `<li><a href="/food-library/${escapeAttr(recipe.foodLibraryDishId)}/" style="${LINK_STYLE}">See Full Nutrition Facts</a></li>` : ''}
       <li><a href="/fitness" style="${LINK_STYLE}">Calorie and macro calculator</a></li>
     </ul>
 
@@ -516,8 +517,13 @@ const applyHead = (html, meta) => {
     throw new Error(`Refusing to prerender ${meta.route ?? 'unknown route'}: canonical must be slash-terminated.`);
   }
   const rootRoutePreload = html.match(/<link\b[^>]*data-root-route-preload[^>]*>/i)?.[0];
+  // Emit an explicit directive in raw HTML: localized routes stay
+  // noindex,follow while every indexable route is explicitly index,follow.
+  const robotsContent =
+    meta.robots ?? (LOCALIZED_ROUTE.test(meta.route ?? '') ? 'noindex, follow' : 'index, follow');
   const tags = [
     `<meta name="description" content="${escapeAttr(meta.description)}" data-prerender="true" data-rh="true">`,
+    `<meta name="robots" content="${escapeAttr(robotsContent)}" data-prerender="true">`,
     `<link rel="canonical" href="${escapeAttr(meta.canonical)}" data-prerender="true">`,
     `<meta property="og:title" content="${escapeAttr(meta.title)}" data-prerender="true">`,
     `<meta property="og:description" content="${escapeAttr(meta.description)}" data-prerender="true">`,
@@ -678,8 +684,8 @@ const buildPrerenderedPages = async () => {
         jsonLd: articleJsonLd(article),
       },
     })),
-    // Localized articles are advertised in the sitemap, so they need their own
-    // raw HTML with a self-referencing canonical instead of the SPA shell.
+    // Localized articles stay available through translated internal links but
+    // are intentionally noindex,follow, so they are omitted from the sitemap.
     ...LOCALIZED_LANGUAGES.flatMap((lang) =>
       articles
         .filter((article) => hasTranslation(article.title, lang) && hasTranslation(article.content, lang))

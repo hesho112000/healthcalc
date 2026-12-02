@@ -982,7 +982,7 @@ const DishDetailPage: React.FC = () => {
     description: `${name} nutrition information per 100 g.`,
     image: dish?.image_url ? [`https://healthfingerprint.com${dish.image_url}`] : undefined,
     category: mealType || 'Food',
-    url: `https://healthfingerprint.com/food-library/${dish?.id ?? id}`,
+    url: `https://healthfingerprint.com/food-library/${dish?.id ?? id}/`,
     additionalProperty: [
       ['Calories', caloriesRaw, 'kcal per 100 g'],
       ['Protein', proteinRaw, 'g per 100 g'],
@@ -1017,7 +1017,7 @@ const DishDetailPage: React.FC = () => {
           <div className="text-4xl mb-4">🍽️</div>
           <h1 className="text-2xl font-extrabold text-gray-900">{t('dish.notFound')}</h1>
           <p className="mt-2 text-sm text-slate-500">{error}</p>
-          <Link to="/food-library" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#D4A017] px-6 py-3 text-sm font-extrabold text-[#0F4C3A] hover:bg-[#B8860B] transition-colors">
+          <Link to="/food-library/" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#D4A017] px-6 py-3 text-sm font-extrabold text-[#0F4C3A] hover:bg-[#B8860B] transition-colors">
             <ArrowLeft size={16} className="rtl:rotate-180" />
             {t('nav.foodLibrary')}
           </Link>
@@ -1028,14 +1028,14 @@ const DishDetailPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FDFBF7]" dir={dir}>
-      <SEO type="article" title={t('dish.seoTitle').replace('{name}', name)} description={description} url={`/food-library/${dish.id}`} />
+      <SEO type="article" title={t('dish.seoTitle').replace('{name}', name)} description={description} url={`/food-library/${dish.id}/`} />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(nutritionJsonLd).replace(/</g, '\\u003c')}</script>
       </Helmet>
 
       <div className="max-w-[720px] mx-auto px-6 pt-16 pb-20">
         <div className="flex items-center justify-between gap-3">
-          <Link to="/food-library" className="inline-flex items-center gap-2 text-sm font-extrabold text-[#0F4C3A] hover:text-[#D4A017] transition-colors">
+          <Link to="/food-library/" className="inline-flex items-center gap-2 text-sm font-extrabold text-[#0F4C3A] hover:text-[#D4A017] transition-colors">
             <ArrowLeft size={16} className="rtl:rotate-180" />
             {t('nav.foodLibrary')}
           </Link>

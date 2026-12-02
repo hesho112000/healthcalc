@@ -1,15 +1,38 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { loadContentData } from './content-data.mjs';
-import { LOCALIZED_LANGUAGES, canonicalUrl, hasTranslation } from './seo-config.mjs';
+import { canonicalUrl } from './seo-config.mjs';
 
 const OUTPUT_PATH = fileURLToPath(new URL('../public/sitemap.xml', import.meta.url));
 const DISH_DATA_PATH = fileURLToPath(new URL('../.dish-seo-data.json', import.meta.url));
 // Read-only pagination. This script never inserts, updates, or deletes rows.
 // Keep each database read within the requested 50-record limit.
 const BATCH_SIZE = 50;
+
+// The sitemap only advertises indexable canonical pages. Language-prefixed
+// routes are intentionally noindex and must never appear here (including as
+// hreflang alternates).
+const EXPECTED_ORIGIN = 'https://healthfingerprint.com';
+const LANGUAGE_PREFIXES = new Set(['en', 'ar', 'fr', 'es', 'de', 'tr', 'hi']);
+// GSC-reported stale/orphan URLs are kept out until their underlying content
+// is either restored or redirected to a live recipe.
+const EXCLUDED_DISH_IDS = new Set(['259c6782-bb61-41f9-bedb-2cbc6eaeb797']);
+
+const assertCanonicalLoc = (loc) => {
+  const url = new URL(loc);
+  if (url.origin !== EXPECTED_ORIGIN) {
+    throw new Error(`Non-canonical sitemap origin: ${loc}`);
+  }
+  if (!url.pathname.endsWith('/')) {
+    throw new Error(`Sitemap URL is not slash-terminated: ${loc}`);
+  }
+  const [firstSegment] = url.pathname.split('/').filter(Boolean);
+  if (firstSegment && LANGUAGE_PREFIXES.has(firstSegment)) {
+    throw new Error(`Sitemap URL uses a noindex language prefix: ${loc}`);
+  }
+};
 
 const escapeXml = (value) =>
   String(value)
@@ -67,54 +90,40 @@ async function fetchAllDishes() {
   return dishes;
 }
 
-// A localized URL is only advertised when both the title and the Markdown body
-// exist, so the sitemap never points crawlers at a thin English fallback.
+const readKnownDishIds = async () => {
+  try {
+    const rows = JSON.parse(await readFile(DISH_DATA_PATH, 'utf8'));
+    return new Set(
+      (Array.isArray(rows) ? rows : [])
+        .map((row) => String(row?.id ?? ''))
+        .filter(Boolean),
+    );
+  } catch {
+    // On a clean checkout the sidecar does not exist yet; Supabase is the
+    // source of truth, so no dish is treated as an orphan in that case.
+    return null;
+  }
+};
 
-const urlEntry = (loc, changefreq, priority, alternates = []) => {
-  const alternateLinks = alternates.map(
-    ({ hreflang, href }) =>
-      `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${escapeXml(href)}" />`,
-  );
-
-  return [
+const urlEntry = (loc, changefreq, priority) =>
+  [
     '  <url>',
     `    <loc>${escapeXml(loc)}</loc>`,
-    ...alternateLinks,
     `    <changefreq>${changefreq}</changefreq>`,
     `    <priority>${priority.toFixed(1)}</priority>`,
     '  </url>',
   ].join('\n');
-};
 
 const buildSitemap = async () => {
   const { articles, recipes, exerciseGuides } = await loadContentData();
   const dishes = await fetchAllDishes();
   const ids = dishes.map((dish) => dish.id);
 
-  // Every translated article gets its own `<loc>` plus a full set of hreflang
-  // alternates on each locale so search engines can cluster the versions.
-  const articleEntries = articles.flatMap((article) => {
-    const articlePath = `/resources/article/${article.slug}`;
-    const baseArticleUrl = canonicalUrl(articlePath);
-    const translatedLanguages = LOCALIZED_LANGUAGES.filter(
-      (lang) => hasTranslation(article.title, lang) && hasTranslation(article.content, lang),
-    );
-    const alternates = [
-      { hreflang: 'en', href: baseArticleUrl },
-      ...translatedLanguages.map((lang) => ({
-        hreflang: lang,
-        href: canonicalUrl(`/${lang}${articlePath}`),
-      })),
-      { hreflang: 'x-default', href: baseArticleUrl },
-    ];
-
-    return [
-      urlEntry(baseArticleUrl, 'weekly', 1.0, alternates),
-      ...translatedLanguages.map((lang) =>
-        urlEntry(canonicalUrl(`/${lang}${articlePath}`), 'weekly', 1.0, alternates),
-      ),
-    ];
-  });
+  // Only the indexable English article URL is advertised. Localized routes are
+  // intentionally noindex and therefore omitted from the sitemap entirely.
+  const articleEntries = articles.map((article) =>
+    urlEntry(canonicalUrl(`/resources/article/${article.slug}`), 'weekly', 1.0),
+  );
 
   // Resource pages are the primary editorial content for AdSense review.
   // Keep them at the very top of the sitemap with the highest priority.
@@ -147,18 +156,27 @@ const buildSitemap = async () => {
     .join('\n');
 
   // Dish pages are intentionally de-prioritized so crawlers do not sample the
-  // long-tail food database as the site's primary content.
-  // Targeted GSC redirect cleanup: exclude specific stale/problem UUIDs reported in GSC.
-  // Keep other dish URLs in sitemap until a broader cleanup is approved.
-  const EXCLUDED_DISH_IDS = new Set([
-    '259c6782-bb61-41f9-bedb-2cbc6eaeb797',
-  ]);
-  const sitemapDishIds = ids.filter((id) => !EXCLUDED_DISH_IDS.has(id));
+  // long-tail food database as the site's primary content. A dish is dropped
+  // only when it is absent from the dish data AND has no recipe link; real
+  // database dishes remain in the sitemap.
+  const knownDishIds = await readKnownDishIds();
+  const recipeDishIds = new Set(
+    recipes.map((recipe) => String(recipe.foodLibraryDishId ?? '')).filter(Boolean),
+  );
+  const orphanIds = knownDishIds
+    ? ids.filter((id) => !knownDishIds.has(id) && !recipeDishIds.has(id))
+    : [];
+  const excludedDishIds = new Set([...EXCLUDED_DISH_IDS, ...orphanIds]);
+  const sitemapDishIds = ids.filter((id) => !excludedDishIds.has(id));
   const dishEntries = sitemapDishIds
     .map((id) => urlEntry(canonicalUrl(`/food-library/${id}`), 'monthly', 0.3))
     .join('\n');
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${resourceEntries}\n${staticEntries}\n${dishEntries}\n</urlset>\n`;
+
+  for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    assertCanonicalLoc(loc);
+  }
 
   await writeFile(OUTPUT_PATH, sitemap, 'utf8');
   // Build-time sidecar consumed by the prerenderer for dish titles and structured data.
@@ -166,10 +184,16 @@ const buildSitemap = async () => {
 
   const resourceCount = 1 + articleEntries.length + recipes.length + exerciseGuides.length;
   const staticCount = staticRouteDetails.length;
+  const totalCount = resourceCount + staticCount + sitemapDishIds.length;
+  const gscExcludedCount = ids.filter((id) => EXCLUDED_DISH_IDS.has(id)).length;
   console.log(
-    `SUCCESS: Sitemap generated with ${resourceCount + staticCount + sitemapDishIds.length} URLs ` +
-      `(${resourceCount} resources, ${staticCount} static, ${sitemapDishIds.length} dishes, excluded ${ids.length - sitemapDishIds.length}) at ` +
+    `Sitemap breakdown: static=${staticCount} resources=${resourceCount} ` +
+      `dishes=${sitemapDishIds.length} total=${totalCount} at ` +
       `${path.relative(process.cwd(), OUTPUT_PATH)}`,
+  );
+  console.log(
+    `Excluded dishes: gsc=${gscExcludedCount} orphan=${orphanIds.length} ` +
+      `(kept all real database dishes; no mass UUID removal)`,
   );
 };
 

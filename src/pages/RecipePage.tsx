@@ -183,7 +183,7 @@ const RecipePage: React.FC = () => {
           <div className="mt-4 flex flex-wrap gap-3">
             {recipe.foodLibraryDishId && (
               <Link
-                to={`/food-library/${recipe.foodLibraryDishId}`}
+                to={`/food-library/${recipe.foodLibraryDishId}/`}
                 className="inline-flex items-center rounded-full bg-[#0F4C3A] px-5 py-2.5 text-sm font-extrabold text-white hover:bg-[#1a6b53] transition-colors"
               >
                 {t('recipe.seeFullNutrition')}

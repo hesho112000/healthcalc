@@ -11,7 +11,7 @@ const pages: { path: string; icon: string; title: string; keywords: string }[] =
   ...(ENABLE_PREMIUM ? [{ path: '/advanced-care', icon: '✨', title: 'Advanced Care', keywords: 'advanced care plans ibs gout kidney liver thyroid hypertension cholesterol care' }] : []),
   { path: '/diabetes', icon: '🩸', title: 'Diabetes Management', keywords: 'diabetes glucose hba1c blood sugar lab interpreter diabetes care' },
   { path: '/workout-plan', icon: '💪', title: 'Workout Plan Builder', keywords: 'workout exercise trainer gym strength cardio routine weekly plan' },
-  { path: '/food-library', icon: '🍽️', title: 'Food Library', keywords: 'food library recipes calories meals food' },
+  { path: '/food-library/', icon: '🍽️', title: 'Food Library', keywords: 'food library recipes calories meals food' },
   { path: '/login', icon: '👤', title: 'Login', keywords: 'login sign in account auth' },
   { path: '/register', icon: '📝', title: 'Register', keywords: 'register sign up signup account' },
   { path: '/privacy', icon: '🔒', title: 'Privacy Policy', keywords: 'privacy data protection gdpr' },

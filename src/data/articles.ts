@@ -2922,7 +2922,7 @@ Compare flavored yogurt with plain yogurt, sweetened cereal with unsweetened opt
 3. Scan the ingredient list for sweeteners, especially near the beginning.
 4. Compare similar products and choose the one that fits your preferences and health needs.
 
-Use the [Food Library](/food-library) to explore nutrition information and compare foods. Values can differ by brand, preparation, and serving, so packaged-food labels are the best source for the exact product you buy.
+Use the [Food Library](/food-library/) to explore nutrition information and compare foods. Values can differ by brand, preparation, and serving, so packaged-food labels are the best source for the exact product you buy.
 
 ## References
 

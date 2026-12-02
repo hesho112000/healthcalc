@@ -227,12 +227,12 @@ const DiscoverPage: React.FC = () => {
               <span className="step-pill gold">{t('homeFood.eyebrow')}</span>
               <h2 className="kitchen-title">{t('homeFood.title')}</h2>
               <p className="kitchen-sub">{t('homeFood.subtitle').replace('{count}', fmtCount(kitchenData.totalDishesAll))}</p>
-              <Link to="/food-library" className="btn-primary">{t('homeFood.viewAll')} <ArrowRight size={16} className="rtl:rotate-180" /></Link>
+              <Link to="/food-library/" className="btn-primary">{t('homeFood.viewAll')} <ArrowRight size={16} className="rtl:rotate-180" /></Link>
             </div>
 
             <div className="home-food-grid">
               {foodHighlights.map(({ kitchen, dish, name }, index) => (
-                <Link to="/food-library" key={kitchen.id} className={`home-food-card${index === 0 ? ' home-food-card--featured' : ''}`}>
+                <Link to="/food-library/" key={kitchen.id} className={`home-food-card${index === 0 ? ' home-food-card--featured' : ''}`}>
                   <span className="home-food-art" aria-hidden="true"><Salad size={index === 0 ? 48 : 36} strokeWidth={1.5} /></span>
                   <span className="home-food-origin"><Flag countryCode={kitchen.flag} alt={kitchenData.getKitchenCountry(kitchen, language)} className="h-5 w-7" />{kitchenData.getKitchenName(kitchen, language)}</span>
                   <h3>{name}</h3>

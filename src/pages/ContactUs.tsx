@@ -115,7 +115,7 @@ const ContactUs: React.FC = () => {
               <h2 className="text-base font-bold text-gray-900 mb-5">{c.getInTouch}</h2>
               <div className="space-y-4 text-sm">
                 <div className="flex gap-3"><Mail className="w-5 h-5 text-[#0F4C3A] mt-0.5" /><div><p className="font-semibold text-gray-900">{c.email}</p><a href="mailto:contact@healthfingerprint.com" className="text-gray-500 hover:text-[#0F4C3A]">contact@healthfingerprint.com</a></div></div>
-                <div className="flex gap-3"><Globe className="w-5 h-5 text-[#0F4C3A] mt-0.5" /><div><p className="font-semibold text-gray-900">{c.website}</p><a href="https://healthfingerprint.com" className="text-gray-500 hover:text-[#0F4C3A]">www.healthfingerprint.com</a></div></div>
+                <div className="flex gap-3"><Globe className="w-5 h-5 text-[#0F4C3A] mt-0.5" /><div><p className="font-semibold text-gray-900">{c.website}</p><a href="https://healthfingerprint.com/" className="text-gray-500 hover:text-[#0F4C3A]">healthfingerprint.com</a></div></div>
                 <div className="flex gap-3"><Clock className="w-5 h-5 text-[#0F4C3A] mt-0.5" /><div><p className="font-semibold text-gray-900">{c.response}</p><p className="text-gray-500">{c.responseValue}</p></div></div>
               </div>
             </div>
